@@ -2,7 +2,6 @@
 
 ZoneReplica 是一款專為 Paper (Minecraft 1.21.x 與 26.x) 伺服器設計的區域樣本複製插件。管理員以 A、B 兩點框出一座建築並記錄成「樣本」，之後可以把樣本覆蓋到任意數量的「場地」，支援跨世界與跨維度。樣本會完整保存方塊、方塊 NBT（箱子內容、告示牌文字、生怪磚設定等）與實體，原建築拆除後仍可使用。覆蓋採分批處理並以 Boss 血條顯示進度，可設定每週定時自動重置，適合小遊戲場地、活動地圖與重複使用的建築。
 
-
 > **版本檢查提示**：若伺服器有安裝 [HttpHub](https://github.com/clre20/HttpHub)，本插件自動由 HttpHub 集中處理版本檢查與管理員登入通知，避免各插件自開連線與背景執行緒。
 
 ## 功能特性
@@ -98,6 +97,25 @@ zr undo castle east -confirm
 * 倒數結束後把非白名單玩家送到重生點或指定位置，再開始覆蓋。
 * 伺服器關機期間錯過的時刻不會補跑。
 
+## 設定檔
+
+| 項目 | 說明 | 預設 |
+| :--- | :--- | :--- |
+| `prefix` | 聊天訊息開頭的文字 | `&8[&bZoneReplica&8] &r` |
+| `update-checker.enabled`／`notify-on-join` | 是否檢查新版本（`false` 完全不連線）／管理員登入 3 秒後提醒 | `true`／`true` |
+| `selection-tool.material`／`timeout-seconds` | 選取工具的材質／多久沒選取就自動收回 | `BLAZE_ROD`／`120` |
+| `outline.mode` | `DISPLAY` 發光外框或 `PARTICLE` 粒子外框 | `DISPLAY` |
+| `outline.sample-color`／`placement-color`／`overlap-color` | 樣本、場地、重疊區域的外框顏色 | `AQUA`／`GREEN`／`RED` |
+| `limits.max-volume` | 單一樣本最大方塊數 | `1000000` |
+| `limits.blocks-per-tick`／`max-ms-per-tick` | 每 tick 最多放置的方塊數／最多花費的毫秒數 | `4096`／`20` |
+| `limits.max-concurrent-tasks` | 同時執行的任務數，其餘排隊 | `1` |
+| `backup.keep` | 每個場地保留的備份份數（可連續 `/zr undo` 的次數） | `1` |
+| `bossbar.color`／`style` | 進度 Boss 血條的顏色與樣式 | `BLUE`／`SEGMENTED_10` |
+| `auto-update.warning-seconds`／`warning-title` | 覆蓋前倒數提醒的秒數／是否同時顯示標題 | `[60, 30, 10, 5, 4, 3, 2, 1]`／`true` |
+| `gui.draft-keep-minutes` | 介面未儲存就關閉時，暫存設定保留幾分鐘 | `5` |
+| `gui.chat-input-timeout`／`chat-cancel-word` | 聊天輸入逾時秒數／放棄用的字 | `60`／`取消` |
+| `gui.sounds` | 是否播放介面音效 | `true` |
+
 ## 檔案位置
 
 | 路徑 | 說明 |
@@ -119,10 +137,9 @@ zr undo castle east -confirm
 
 # ZoneReplica
 
-
-> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and operator login alerts are handled centrally by HttpHub via virtual threads, preventing redundant background connections.
-
 ZoneReplica is a zone template replication plugin designed for Paper (Minecraft 1.21.x and 26.x) servers. Administrators mark a build with two corners (A and B) and record it as a "sample", then stamp that sample onto any number of "placements", including in other worlds and dimensions. Samples store blocks, full block-entity NBT (chest contents, sign text, spawner settings, etc.) and entities, so they keep working even after the original build is removed. Placement runs in batches with a boss bar progress display and can be scheduled to reset automatically every week, ideal for minigame arenas, event maps and reusable builds.
+
+> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and admin join notices are handled centrally by HttpHub, so each plugin doesn't open its own connections and background threads.
 
 ## Features
 
@@ -216,6 +233,25 @@ In the placement GUI open "Auto-update settings": enable it, add a time (e.g. `0
 * Players in the area get countdown warnings at `auto-update.warning-seconds` (default 60, 30, 10, 5, 4, 3, 2, 1 seconds).
 * When the countdown ends, non-whitelisted players are sent to spawn or the custom location, then the update starts.
 * Times missed while the server was off are not replayed.
+
+## Configuration
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `prefix` | Text at the start of chat messages | `&8[&bZoneReplica&8] &r` |
+| `update-checker.enabled` / `notify-on-join` | Check for new versions (`false` = never connect) / notify admins 3 seconds after joining | `true` / `true` |
+| `selection-tool.material` / `timeout-seconds` | Selection tool material / seconds before an unused tool is taken back | `BLAZE_ROD` / `120` |
+| `outline.mode` | `DISPLAY` glowing outline or `PARTICLE` particle outline | `DISPLAY` |
+| `outline.sample-color` / `placement-color` / `overlap-color` | Outline colours for samples, placements and overlaps | `AQUA` / `GREEN` / `RED` |
+| `limits.max-volume` | Max blocks in one sample | `1000000` |
+| `limits.blocks-per-tick` / `max-ms-per-tick` | Max blocks placed / max milliseconds spent per tick | `4096` / `20` |
+| `limits.max-concurrent-tasks` | Tasks run at the same time; the rest queue | `1` |
+| `backup.keep` | Backups kept per placement (how many times `/zr undo` can be repeated) | `1` |
+| `bossbar.color` / `style` | Colour and style of the progress boss bar | `BLUE` / `SEGMENTED_10` |
+| `auto-update.warning-seconds` / `warning-title` | Countdown warning seconds before an update / also show a title | `[60, 30, 10, 5, 4, 3, 2, 1]` / `true` |
+| `gui.draft-keep-minutes` | Minutes unsaved GUI settings are kept after closing | `5` |
+| `gui.chat-input-timeout` / `chat-cancel-word` | Chat input timeout in seconds / word that cancels | `60` / `取消` |
+| `gui.sounds` | Play GUI sounds | `true` |
 
 ## File Locations
 
