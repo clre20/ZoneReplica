@@ -515,7 +515,7 @@ public final class TaskManager implements Listener {
                 try {
                     ZoneStore.writeAtomic(e.getKey(), e.getValue());
                 } catch (IOException ex) {
-                    plugin.getLogger().log(Level.WARNING, "task state " + e.getKey().getName(), ex);
+                    plugin.getLogger().log(Level.WARNING, clre20.zoneReplica.config.ConsoleText.t("task-save-failed", "file", e.getKey().getName()), ex);
                 }
             }
         };

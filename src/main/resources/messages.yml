@@ -569,3 +569,4 @@ console:
   yaml-save-failed: "無法寫入 {file}：{reason}"
   folder-failed: "無法建立資料夾 {path}"
   save-failed: "無法儲存 {file}"
+  task-save-failed: "無法儲存任務進度 {file}"
