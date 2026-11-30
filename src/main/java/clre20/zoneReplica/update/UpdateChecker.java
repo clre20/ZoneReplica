@@ -1,15 +1,7 @@
 package clre20.zoneReplica.update;
 
 import clre20.zoneReplica.ZoneReplica;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
@@ -21,7 +13,6 @@ public final class UpdateChecker {
 
     public static final String REPO = "clre20/ZoneReplica";
     public static final String RELEASES_URL = "https://github.com/" + REPO + "/releases";
-    private static final String API_URL = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final long CACHE_MILLIS = 10 * 60 * 1000L;
 
     public enum Status { UPDATE_AVAILABLE, LATEST, NEWER, NO_RELEASE, FAILED }
@@ -31,7 +22,6 @@ public final class UpdateChecker {
 
     private final ZoneReplica plugin;
     private final ExecutorService executor;
-    private final HttpClient client;
     private volatile Result cached;
     private volatile long cachedAt;
     private CompletableFuture<Result> inFlight;
@@ -39,11 +29,6 @@ public final class UpdateChecker {
     public UpdateChecker(ZoneReplica plugin, ExecutorService executor) {
         this.plugin = plugin;
         this.executor = executor;
-        this.client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .executor(executor)
-                .build();
     }
 
     public String currentVersion() {
@@ -65,47 +50,27 @@ public final class UpdateChecker {
             return inFlight;
         }
         String current = currentVersion();
-        HttpRequest request = HttpRequest.newBuilder(URI.create(API_URL))
-                .timeout(Duration.ofSeconds(5))
-                .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "ZoneReplica/" + current)
-                .GET()
-                .build();
-        inFlight = client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
-                .handleAsync((response, error) -> {
-                    Result r = parse(current, response, error);
+        // 讀 github.com 的轉址取得最新版本（不走 API，不受每小時 60 次限制）
+        inFlight = UpdateLookup.latest(REPO, "ZoneReplica/" + current)
+                .handle((latest, error) -> {
+                    Result r = toResult(current, latest, error);
                     cached = r;
                     cachedAt = System.currentTimeMillis();
                     return r;
-                }, executor);
+                });
         return inFlight;
     }
 
-    private static Result parse(String current, HttpResponse<String> response, Throwable error) {
-        if (error != null || response == null) {
+    private static Result toResult(String current, String latest, Throwable error) {
+        if (error != null) {
             return new Result(Status.FAILED, current, null, RELEASES_URL);
         }
-        if (response.statusCode() == 404) {
+        if (latest == null) {
             return new Result(Status.NO_RELEASE, current, null, RELEASES_URL);
         }
-        if (response.statusCode() != 200) {
-            return new Result(Status.FAILED, current, null, RELEASES_URL);
-        }
-        try {
-            JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
-            JsonElement tag = json.get("tag_name");
-            if (tag == null || tag.isJsonNull()) {
-                return new Result(Status.NO_RELEASE, current, null, RELEASES_URL);
-            }
-            String latest = stripV(tag.getAsString());
-            JsonElement html = json.get("html_url");
-            String url = html == null || html.isJsonNull() ? RELEASES_URL : html.getAsString();
-            int cmp = compare(stripV(current), latest);
-            Status s = cmp < 0 ? Status.UPDATE_AVAILABLE : cmp == 0 ? Status.LATEST : Status.NEWER;
-            return new Result(s, current, latest, url);
-        } catch (RuntimeException e) {
-            return new Result(Status.FAILED, current, null, RELEASES_URL);
-        }
+        int cmp = compare(stripV(current), latest);
+        Status s = cmp < 0 ? Status.UPDATE_AVAILABLE : cmp == 0 ? Status.LATEST : Status.NEWER;
+        return new Result(s, current, latest, RELEASES_URL + "/tag/v" + latest);
     }
 
     static String stripV(String v) {
