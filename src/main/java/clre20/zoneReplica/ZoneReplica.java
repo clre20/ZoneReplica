@@ -52,6 +52,7 @@ public final class ZoneReplica extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        clre20.zoneReplica.config.ConsoleText.init(this);
         ioExecutor = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "ZoneReplica-IO");
             t.setDaemon(true);

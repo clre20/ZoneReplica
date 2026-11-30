@@ -559,3 +559,13 @@ gui:
       name: '&c確認刪除'
     abort-delete:
       name: '&c中止任務並刪除'
+
+console:
+  yaml-builtin-unreadable: "無法讀取內建的 {file}：{reason}"
+  yaml-backup-failed: "無法備份格式錯誤的 {file}：{reason}"
+  yaml-broken: "{file} 格式錯誤，已改用預設值（原檔保留為 {backup}）：{reason}"
+  yaml-filled: "{file}：已補上 {count} 個缺少的項目：{keys}"
+  yaml-upgraded: "{file}：已更新到第 {version} 版（舊檔備份為 {file}.bak）"
+  yaml-save-failed: "無法寫入 {file}：{reason}"
+  folder-failed: "無法建立資料夾 {path}"
+  save-failed: "無法儲存 {file}"

@@ -27,6 +27,7 @@ public final class Messages {
     public void load(JavaPlugin plugin, String prefix) {
         this.defaults = YamlUpdater.loadDefaults(plugin, "messages.yml");
         this.user = YamlUpdater.loadAndUpdate(plugin, "messages.yml", "messages-version");
+        ConsoleText.bind(user);
         this.prefix = prefix == null ? "" : prefix;
     }
 

@@ -61,7 +61,7 @@ public final class ZoneStore {
         samples.clear();
         dirty.clear();
         if (!zonesDir.isDirectory() && !zonesDir.mkdirs()) {
-            plugin.getLogger().severe("無法建立資料夾 " + zonesDir);
+            plugin.getLogger().severe(clre20.zoneReplica.config.ConsoleText.t("folder-failed", "path", zonesDir));
             return;
         }
         File[] files = zonesDir.listFiles((d, n) -> n.endsWith(".yml"));
@@ -231,7 +231,7 @@ public final class ZoneStore {
             try {
                 writeAtomic(e.getKey(), e.getValue());
             } catch (IOException ex) {
-                plugin.getLogger().log(Level.SEVERE, "無法儲存 " + e.getKey().getName(), ex);
+                plugin.getLogger().log(Level.SEVERE, clre20.zoneReplica.config.ConsoleText.t("save-failed", "file", e.getKey().getName()), ex);
             }
         }
     }

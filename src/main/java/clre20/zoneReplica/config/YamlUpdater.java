@@ -34,7 +34,7 @@ public final class YamlUpdater {
                 defaults.load(new InputStreamReader(in, StandardCharsets.UTF_8));
             }
         } catch (IOException | InvalidConfigurationException e) {
-            plugin.getLogger().severe("無法讀取內建的 " + resource + "：" + e.getMessage());
+            plugin.getLogger().severe(ConsoleText.t("yaml-builtin-unreadable", "file", resource, "reason", e.getMessage()));
         }
         return defaults;
     }
@@ -65,10 +65,10 @@ public final class YamlUpdater {
                 Files.move(file.toPath(), broken.toPath(), StandardCopyOption.REPLACE_EXISTING);
                 plugin.saveResource(resource, true);
             } catch (IOException ex) {
-                log.severe("無法備份格式錯誤的 " + resource + "：" + ex.getMessage());
+                log.severe(ConsoleText.t("yaml-backup-failed", "file", resource, "reason", ex.getMessage()));
             }
-            log.severe(resource + " 格式錯誤，已改用預設值（原檔保留為 "
-                    + broken.getName() + "）：" + e.getMessage());
+            log.severe(ConsoleText.t("yaml-broken", "file", resource, "backup", broken.getName(),
+                    "reason", e.getMessage()));
             return defaults;
         }
 
@@ -104,13 +104,13 @@ public final class YamlUpdater {
                     StandardCopyOption.REPLACE_EXISTING);
             merged.save(file);
             if (!missing.isEmpty()) {
-                log.info(resource + "：已補上 " + missing.size() + " 個缺少的項目：" + String.join(", ", missing));
+                log.info(ConsoleText.t("yaml-filled", "file", resource, "count", missing.size(), "keys", String.join(", ", missing)));
             }
             if (defaultVersion != userVersion) {
-                log.info(resource + "：已更新為第 " + defaultVersion + " 版（舊檔備份為 " + resource + ".bak）");
+                log.info(ConsoleText.t("yaml-upgraded", "file", resource, "version", defaultVersion));
             }
         } catch (IOException e) {
-            log.severe("無法寫入 " + resource + "：" + e.getMessage());
+            log.severe(ConsoleText.t("yaml-save-failed", "file", resource, "reason", e.getMessage()));
         }
         return merged;
     }
