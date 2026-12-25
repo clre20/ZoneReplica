@@ -73,6 +73,18 @@ public final class ZoneService {
     }
 
     /** 發出重疊警告。 */
+    /**
+     * 介面的按鈕和指令走同一套權限：介面只要求 edit 才能打開，
+     * 覆蓋、復原、刪除、建立等動作在這裡再各自檢查對應的權限，避免只有 edit 權限的人也能執行。
+     */
+    private boolean allowed(CommandSender sender, String permission) {
+        if (sender.hasPermission(permission)) {
+            return true;
+        }
+        msg().send(sender, "no-permission");
+        return false;
+    }
+
     public void warnOverlaps(CommandSender to, List<String> overlaps) {
         for (String o : overlaps) {
             msg().send(to, "overlap-warning", Placeholders.of("target", o));
@@ -105,6 +117,7 @@ public final class ZoneService {
      */
     public void update(CommandSender sender, Sample s, List<Placement> list, TaskManager.ConflictMode consoleMode,
                        Runnable back) {
+        if (!allowed(sender, "zonereplica.update")) return;
         List<Placement> valid = new ArrayList<>();
         for (Placement p : list) {
             String err = checkPlacement(s, p);
@@ -131,6 +144,7 @@ public final class ZoneService {
     /** 復原最近一次覆蓋。 */
     public void undo(CommandSender sender, Sample s, Placement p, TaskManager.ConflictMode consoleMode,
                      boolean confirmed, Runnable back) {
+        if (!allowed(sender, "zonereplica.undo")) return;
         boolean isPlayer = sender instanceof Player;
         if (!isPlayer && !confirmed) {
             msg().send(sender, "confirm-required", ph(s, p).with("flag", "-confirm"));
@@ -253,6 +267,7 @@ public final class ZoneService {
     // ---------- 刪除 ----------
 
     public void deleteSample(CommandSender sender, Sample s, boolean confirmed, Runnable back) {
+        if (!allowed(sender, "zonereplica.delete")) return;
         if (!(sender instanceof Player player)) {
             if (!confirmed) {
                 msg().send(sender, "confirm-required", ph(s, null).with("flag", "-confirm"));
@@ -269,6 +284,7 @@ public final class ZoneService {
     }
 
     public void deletePlacement(CommandSender sender, Sample s, Placement p, boolean confirmed, Runnable back) {
+        if (!allowed(sender, "zonereplica.delete")) return;
         if (!(sender instanceof Player player)) {
             if (!confirmed) {
                 msg().send(sender, "confirm-required", ph(s, p).with("flag", "-confirm"));
@@ -335,6 +351,7 @@ public final class ZoneService {
 
     /** 建立新樣本並開始記錄快照。 */
     public boolean createSample(Player p, Sessions.SampleDraft d) {
+        if (!allowed(p, "zonereplica.create")) return false;
         Sample tmp = draftToSample(d);
         List<String> missing = tmp.missing();
         if (!missing.isEmpty()) {
@@ -360,6 +377,7 @@ public final class ZoneService {
 
     /** 儲存樣本編輯；範圍或標記設定改變時（或 forceCapture）重新記錄快照。 */
     public boolean saveSample(Player p, Sessions.SampleDraft d, boolean forceCapture) {
+        if (!allowed(p, "zonereplica.edit")) return false;
         Sample s = plugin.store().get(d.name);
         if (s == null) {
             msg().send(p, "sample-not-found", Placeholders.of("sample", d.name));
@@ -406,6 +424,7 @@ public final class ZoneService {
 
     /** 儲存場地設定。 */
     public boolean savePlacement(Player player, Sessions.PlacementDraft d) {
+        if (!allowed(player, d.isNew ? "zonereplica.place" : "zonereplica.edit")) return false;
         Sample s = plugin.store().get(d.sampleName);
         if (s == null) {
             msg().send(player, "sample-not-found", Placeholders.of("sample", d.sampleName));

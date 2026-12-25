@@ -425,7 +425,13 @@ final class PlaceTask extends ZoneTask {
             long end = Math.min(col.count(), local + budget);
             int width = col.width();
             int layer = width * col.depth();
-            for (long i = local; i < end; i++) {
+            long i = local;
+            // 在迴圈裡就扣預算、定期看時間：方塊實體很多時（例如整排箱子）才不會一個 tick 放上千個
+            for (; i < end; i++) {
+                if (budget <= 0 || (((i - local) & 255) == 255 && System.nanoTime() > deadline)) {
+                    break;
+                }
+                budget--;
                 int li = (int) i;
                 int y = target.minY() + li / layer;
                 int rem = li % layer;
@@ -440,7 +446,7 @@ final class PlaceTask extends ZoneTask {
                         failedTiles++;
                         WorldOps.placeBlock(w, x, y, z, paletteData[blocks[idx]]);
                     }
-                    budget -= 16;
+                    budget -= 15;
                     continue;
                 }
                 int pi = blocks[idx];
@@ -449,9 +455,8 @@ final class PlaceTask extends ZoneTask {
                 }
                 WorldOps.placeBlock(w, x, y, z, paletteData[pi]);
             }
-            budget -= (int) (end - local);
-            cursor = col.offset() + end;
-            if (end >= col.count()) {
+            cursor = col.offset() + i;
+            if (i >= col.count()) {
                 gate.release(w, col.cx(), col.cz());
             }
             if (System.nanoTime() > deadline) {

@@ -60,7 +60,7 @@ public final class PluginConfig {
 
         maxVolume = Math.max(1L, c.getLong("limits.max-volume", 1_000_000L));
         blocksPerTick = clamp(c.getInt("limits.blocks-per-tick", 4096), 64, 1_000_000);
-        maxNanosPerTick = clamp(c.getInt("limits.max-ms-per-tick", 20), 1, 45) * 1_000_000L;
+        maxNanosPerTick = clamp(c.getInt("limits.max-ms-per-tick", 10), 1, 45) * 1_000_000L;
         maxConcurrentTasks = clamp(c.getInt("limits.max-concurrent-tasks", 1), 1, 16);
 
         backupKeep = clamp(c.getInt("backup.keep", 1), 1, 100);

@@ -31,8 +31,8 @@ limits:
   max-volume: 1000000
   # 每 tick 最多放置的方塊數（記錄時讀取方塊較省資源，會使用 4 倍的數量）
   blocks-per-tick: 4096
-  # 每 tick 最多花費的毫秒數，超過就留到下一 tick，保護 TPS
-  max-ms-per-tick: 20
+  # 每 tick 最多花費的毫秒數，超過就留到下一 tick，保護 TPS（一個 tick 是 50 毫秒，建議 5～10）
+  max-ms-per-tick: 10
   # 同時執行的任務數，其餘排隊
   max-concurrent-tasks: 1
 
